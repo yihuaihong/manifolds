@@ -6451,3 +6451,35 @@ CI 都含 1，但 12 个配对里有 10 个大于 1，和补记七同 lr bpb 的
 2. 「6e-4 is optimal」：只查了两侧各一个点，而且只有一个 seed。
 3. 1.07B 联合增益写成确定结论。
 4. lr 减半时 dims 变差。
+
+## [2026-11-29] F118 1.07B 的两项补充（探索档，已过结果层审查）：下游评测扩到 8 个 seed 后没有基准变差；dims 联合增益扩到 5 个 seed 后无法判断
+
+1. **下游，同 lr，1.07B，8 个 seed**（Amendment A5，seed 16–23 配对，t(0.975, 7)）：
+   - 结论：没有基准变差，每个 95% CI 都排除了大于 1.2 点的代价；5 个基准中 3 个在 1 点内判为不差于；准确率均值变化都不超过 0.6 点。
+   - 判为不差于（N）：LAMBADA −0.20 [−0.73, +0.33]，HellaSwag +0.02 [−0.21, +0.24]，ARC-Easy +0.32 [−0.85, +1.48]。
+   - 无法判断（U）：BLiMP −0.38 [−1.15, +0.40]，PIQA −0.57 [−1.20, +0.06]。
+   - 和 n=4 的登记读数并列：n=4 时是 1 个 N、4 个 U；LAMBADA 和 ARC-E 从 U 变成 N。
+   - 三个尺寸合起来，共 15 项：0 项变差、11 项不差于、4 项无法判断（1.07B 用 n=8）。
+2. **dims 联合增益，1.07B，5 个 seed**（all6 − only-dim@6e-4，seed 16–20）：无法判断。
+   - 面积 +3.4（3/5 为正；−1.8 / +6.3 / +15.4 / +10.7 / −13.4），final3 +4.4（4/5 为正）。
+   - 中位 seed 是 +6.3 / +5.2；面积的 95% CI 为 [−10.7, +17.5]。
+   - s20 查不出故障，属于 seed 方差：单卡 B200，没有 resume；它的 bpb 是 8 个 all6 run 里最好的，先验也生效了（CKA 0.995）；dims 从先验窗口一开始就慢。
+   - **作废**：F117「1.07B preliminarily positive（+6.6 / +5.9，3/3）」，现在改为无法判断。
+
+**设置**
+- 下游：samelr_readout_n8.py（c9cbf1d83cbc），输出 readout_samelr_1b_n8.md。评测只在 A100、fp32 上跑，每个模型只评一次。
+- 联合增益：sizeread.py --followup（00e652200fae）。
+- 审查记录：runs/pt6v2_size/tests/audit_n8_jl5_result_20261129.md。数字全部独立复现。
+
+**限定**（集中写一处）
+1. LAMBADA 困惑度在 8 个 seed 上都更高：几何均值 1.073，95% CI [1.022, 1.127]。PIQA 在 8 个 seed 中有 7 个为负。所以「准确率不变」不等于「没有 LM 代价」；表里要列 1.073×。
+2. 第二次看数没做多重比较校正（按登记规则不需要）。如果校正，ARC-E 的下界会变成 −1.08。
+3. 联合增益的功效不足（配对 SD 11）。「无法判断」不等于「没有增益」。不再补 seed，因为补到 n = 8 也分不出 +3 到 +4 的差。
+
+**能写**
+- 「At 1.07B with eight seeds, no benchmark is worse and every 95% confidence interval excludes a cost larger than 1.2 points; three of five (LAMBADA, HellaSwag, ARC-Easy) are non-inferior within one point, and no accuracy mean moves by more than 0.6 points. LAMBADA perplexity is 7% higher (1.073, 8 of 8 seeds).」
+- 「At 1.07B the joint lift on dimensions is undetermined: +3.4 points averaged over training (3 of 5 seeds) and +4.4 at the end (4 of 5); the median seed gains +6.3, one seed loses 13.4.」
+
+**不得写**
+1. 「no LM cost」或「general ability unchanged」。
+2. 1.07B 的联合增益为正，或者「absent」。
