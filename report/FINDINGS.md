@@ -6483,3 +6483,28 @@ CI 都含 1，但 12 个配对里有 10 个大于 1，和补记七同 lr bpb 的
 **不得写**
 1. 「no LM cost」或「general ability unchanged」。
 2. 1.07B 的联合增益为正，或者「absent」。
+
+**F118 补记（2026-11-29 22:30 ET）：1.07B 同 lr 的 bpb 扩到 8 个 seed 后，「没有 LM 代价」不再成立（取代 F114 补记七的 1.07B 部分）**
+
+all6@6e-4 − none@6e-4 的最终 val bpb，seed 16–23：
+
+| seed | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 |
+|---|---|---|---|---|---|---|---|---|
+| 差值 | −0.0092 | +0.0022 | +0.0048 | +0.0021 | +0.0005 | +0.0028 | +0.0169 | +0.0520 |
+
+- 均值 +0.0090（+0.8%），95% t-CI [−0.0067, +0.0247]。
+- 8 个 seed 里 7 个 all6 更高；中位数 +0.0025（+0.2%）；去掉 s23 后均值 +0.0029。
+- 和 LAMBADA 困惑度同向：1.073，8/8（F118）。
+
+**读法**：三个尺寸都有一个小的 LM 代价。
+- 190M：+0.3%（4/4）；
+- 505M：+1.4%（4/4）；
+- 1.07B：中位 +0.2%（8 个 seed 中 7 个更高），均值 +0.8%，主要由 s22 和 s23 两个 seed 拉高。
+
+**作废**：F114 补记七「1.07B 0.0%，none on average」，以及补记十第 4 句「At 1.07B this comes at no language-modelling cost」。
+
+**能写**
+- 「At the same learning rate the six priors cost a little language-modelling loss at every size: +0.3% and +1.4% bits per byte at 190M and 505M (4 of 4 seeds each) and +0.2% at the median seed at 1.07B (higher in 7 of 8 seeds).」
+- 摘要：删掉「at no language-modelling cost on average」这一分句。不要换成「no cost in validation loss」，那也不成立。
+
+**不得写**：在任何尺寸上写「no language-modelling cost」或「no cost in validation loss」。
