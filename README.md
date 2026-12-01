@@ -12,6 +12,22 @@ Yihuai Hong · Hanxi Ma · Chen Zhao
 
 </div>
 
+## Quick Links
+- [Manifold Pretraining Engineering](#manifold-pretraining-engineering)
+  - [Quick Links](#quick-links)
+  - [Overview](#overview)
+  - [The prior](#the-prior)
+  - [Quick start](#quick-start)
+  - [Reproduce with Claude Code](#reproduce-with-claude-code)
+  - [Reproducing the paper](#reproducing-the-paper)
+    - [Concept-domain data](#concept-domain-data)
+    - [Six priors together (Table 1)](#six-priors-together-table-1)
+  - [Repository](#repository)
+  - [How to Cite](#citation)
+  - [License](#license)
+
+## Overview
+
 A **manifold prior** is an auxiliary loss that pulls a model's representations of a concept towards a target
 manifold, each item towards its own point on it; for numbers, the target is a helix. It turns what interpretability
 knows about concept manifolds into a training technique.
