@@ -6508,3 +6508,56 @@ all6@6e-4 − none@6e-4 的最终 val bpb，seed 16–23：
 - 摘要：删掉「at no language-modelling cost on average」这一分句。不要换成「no cost in validation loss」，那也不成立。
 
 **不得写**：在任何尺寸上写「no language-modelling cost」或「no cost in validation loss」。
+
+## [2026-11-30] F119 4 倍数据（pt6v2-long B：1.07B，12 亿 token，seed 16；探索档，已过结果层审查）：两臂都调 lr 后，六先验在六个概念上仍全部领先；六先验的 lr 必须调
+
+用户 11-27 批准。用户 11-29 指出「加先验的版本用的不一定是最好的 lr」，于是补了六先验的 lr。
+
+**主结果**：在 12 亿 token 下，一个六先验模型（lr 4.8e-3）在六个概念上的训练平均准确率全部高于最好的不加先验模型（none@9.6e-3），高 1.9–19.6 点：
+
+| 概念 | numbers | dims | cities | countries | torus | grid |
+|---|---|---|---|---|---|---|
+| 领先 | +19.6 | +1.9 | +4.8 | +4.1 | +6.9 | +12.0 |
+
+按概念各取两臂最优 lr 比较（best-vs-best）：
+
+| 概念 | numbers | grid | torus | countries | cities | dims |
+|---|---|---|---|---|---|---|
+| 差值 | +14.3 | +11.0 | +5.4 | +3.8 | +3.0 | +1.6 |
+
+grid 的差距保持到训练结束：最后 3 个 eval 均值 91.7 对 76.5。
+
+**同 lr 配对**：18 个「lr × 概念」格子里，all6 赢 17 个。6e-4 和 4.8e-3 两个 lr 上六个概念全部为正；9.6e-3 上只有 torus 为 −0.6。
+
+**六先验的 lr 必须调**：如果 all6 固定在 6e-4，和 none 的最优 lr 比，torus −50.4、grid −36.0、dims −14.5 都会反转。补记 11-28 那次初步汇报的「反超」，原因就在这里。
+
+**和 3 亿 token 比**：
+- area 增益在 numbers、grid、torus、dims 上缩小。
+- countries 没有缩小（3.8 对 A 的 3.4），cities 持平（3.0 对 3.1）。
+- 到达 90% 所需的 token 数，先验带来的节省并没有缩小。按 B 对 A：dims 607M 对 262M，torus 181M 对 156M，cities 262M 对 49M，countries 278M 对 28M。
+- 所以「增益缩小」只是 area 的说法：area 是按训练比例平均的，固定 token 数的领先在 4 倍长的训练里被稀释。
+- A 的对照值要用 A 的 best-vs-best：numbers +50.9、grid +38.6、dims +25.4、torus +19.6、countries +3.4、cities +3.1。A 的 all6 lr 只扫到 1.2e-3，所以这些是下界。
+
+**设置**
+- 数据：pretrain_data_3B。75 个 eval 放在和 A 相同的训练比例位置，窗口 0.05–0.4。
+- all6 用 4 个 lr：6e-4、2.4e-3、4.8e-3、9.6e-3；none 用 5 个 lr：6e-4、4.8e-3、9.6e-3、1.92e-2、3.84e-2。
+- 训练器 code_long 5a4d35102854。读数用 longread.py --best，输出 longread_B_20261130.txt / .json。
+- 每个 run 续跑了 4–59 次，续跑完整性已核对。副本之间没有重叠训练。
+- 审查记录：runs/pt6v2_long/tests/audit_B_result_20261130.md，所有数字都复现。
+
+**限定**（集中写一处）
+1. 只有一个 seed。dims（+1.6）在 A 批的 seed 波动以内（SD 13.4），torus 约在 1 个 SD 内；numbers 和 grid 站得住。
+2. lr 网格的边缘：
+   - numbers 两臂的最优都在最低 lr（6e-4）；
+   - dims 中 all6 的最优在最高 lr（9.6e-3），所以 +1.6 是下界；
+   - cities、countries、torus 中 none 的最优是 4.8e-3，但 none 没有跑 2.4e-3，这三项增益可能偏大，torus 最敏感。
+3. B 的 val 文本和 A 不同，跨批次比较绝对 area 时要注意。
+4. bpb：同 lr（6e-4）下 −0.0172 只来自 s16，而 A 里的 s16 本身就是偏低的那个 seed。在概念最优的 lr 上两臂 bpb 持平。**不得写「先验改善 bpb」**。
+
+**能写**
+- 「With four times the data (1.2B tokens at 1.07B, one seed), a six-prior model is still above the best model without priors on all six concepts (training-averaged accuracy, +1.9 to +19.6 points; per concept, best rate against best rate: numbers +14.3, grid +11.0, torus +5.4, countries +3.8, cities +3.0, dimensions +1.6), and the tokens it saves to reach 90% do not shrink; but the six priors' learning rate has to be tuned: at the 300M-token rate, the torus, grid and dimensions reverse.」
+
+**不得写**
+1. 「all gains shrink with data」。
+2. 「the priors lower bits per byte」。
+3. dims 或 torus 在 4 倍数据下确定有增益。
