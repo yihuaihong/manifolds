@@ -65,6 +65,7 @@ def main() -> None:
     import matplotlib.pyplot as plt
     pts = collect()
     out = REPO / "report/figures"
+    out.mkdir(parents=True, exist_ok=True)
     (out / "gain_vs_competence.json").write_text(json.dumps(pts, indent=1, ensure_ascii=False))
     bins = [(0, 25), (25, 50), (50, 75), (75, 90), (90, 101)]
     print(f"{len(pts)} points")

@@ -242,7 +242,6 @@ tools/                 trainers, data and read-outs
 tasks/                 one script per run, holding its exact trainer command
 results/<task>/        run outputs
 torch/llmadd_torch/    job generators, records and per-seed outputs of the runs on our second cluster
-report/FINDINGS.md     findings log (in Chinese; entries F1, F2, …, each naming its code and runs)
 ```
 
 Some trainer versions live on branches: `ptdom3` (Table 1), `fig1-export` (Figure 1 states), `scale-ladder`,
